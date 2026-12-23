@@ -1,77 +1,43 @@
+# Stock Price Prediction with LSTM
 
-📈 SVMD-LSTM Stock Price Prediction
+A time-series forecasting project that trains a stacked LSTM network on historical closing prices to predict the next day's close, then plots predicted vs. actual prices on a held-out test period.
 
-A hybrid financial time-series forecasting model combining Successive Variational Mode Decomposition (SVMD) and Long Short-Term Memory (LSTM) networks for accurate stock market predictions.
+## Approach
 
-🔍 Overview
+1. **Data** — loads `stock_dataset.csv` (OHLCV columns) and keeps the numeric `Close` series, dropping invalid rows.
+2. **Scaling** — closing prices are normalised to the 0–1 range with `MinMaxScaler`.
+3. **Sequences** — sliding windows of the past 60 days are used as inputs to predict the next day's close.
+4. **Split** — chronological 80/20 train/test split, so the test period is strictly in the future relative to training.
+5. **Model** — two stacked LSTM layers (50 units each, the first returning sequences) followed by a single-unit dense output; trained with Adam and mean-squared-error loss for 20 epochs.
+6. **Evaluation** — predictions are inverse-transformed back to price scale and plotted against the real test-period prices (`result.png` shows a sample run).
 
-Stock price prediction is complex due to nonlinear, nonstationary, and volatile patterns. This project implements the SVMD-LSTM hybrid model:
+## Tech stack
 
-SVMD decomposes stock price series into Intrinsic Mode Functions (IMFs) to reduce nonstationarity.
+- Python
+- TensorFlow / Keras (LSTM)
+- scikit-learn (`MinMaxScaler`), pandas, NumPy, Matplotlib
 
-LSTM models are trained on each IMF to capture long-term dependencies.
+## Setup and run
 
-Predicted IMFs are reconstructed to form the final forecast.
+```bash
+pip install tensorflow scikit-learn pandas numpy matplotlib
+python download_data.py
+```
 
-Datasets Used
+The script reads `stock_dataset.csv` from the repository root and displays the real-vs-predicted plot at the end.
 
-SENSEX (India)
+## Project structure
 
-HSI – Hong Kong Hang Seng Index
+```
+download_data.py     # End-to-end pipeline: load, scale, sequence, train, predict, plot
+stock_dataset.csv    # Historical OHLCV data used for training
+result.png           # Sample prediction plot
+```
 
-S&P500 – US Index
+## Notes
 
-WTI Crude Oil Prices
+This is a learning project in sequence modelling, not a trading system: it uses closing price alone, with no exogenous features, walk-forward validation, or transaction-cost modelling. Natural extensions are adding volume/technical indicators, comparing against a naive persistence baseline, and reporting RMSE/MAE on the test period.
 
-⚙️ Features
+---
 
-Reduces nonstationarity for better prediction.
-
-Captures long-term trends in volatile financial time series.
-
-Outperforms single models (LSTM, MLP, SVR) and hybrid models (VMD-LSTM, EMD-LSTM).
-
-One-step-ahead forecasting using sliding window of 5 days.
-
-Evaluation metrics: RMSE, MAE, MAPE, R², CID.
-
-🚀 Installation
-Clone the repository:
-git clone https://github.com/yourusername/svmd-lstm-stock-prediction.git
-cd svmd-lstm-stock-prediction
-
-Install dependencies:
-pip install -r requirements.txt
-
-
-requirements.txt should include:
-
-numpy
-pandas
-scikit-learn
-tensorflow
-matplotlib
-
-📊 Results
-
-The SVMD-LSTM model demonstrates improved accuracy over other models:
-
-Dataset	RMSE	MAE	MAPE
-HSI	52.28	41.84	0.162
-SENSEX	158.91	122.67	0.214
-S&P500	3.76	3.08	0.127
-WTI	0.33	0.27	0.262
-
-SVMD-LSTM > VMD-LSTM > EMD-LSTM > LSTM/MLP/SVR in accuracy.
-
-Handles nonstationary and nonlinear patterns effectively.
-
-🔮 Future Scope
-
-Include additional features: trading volume, high/low prices.
-
-Multi-step forecasting.
-
-Advanced deep learning models and hyperparameter tuning (grid search, early stopping, dropout).
-
-Extend to other financial or time-series forecasting problems.
+**Author:** Subhika S — [GitHub](https://github.com/subhika-ai) · [Portfolio](https://subhika-ai.github.io/)
